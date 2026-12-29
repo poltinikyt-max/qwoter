@@ -8,7 +8,7 @@
   const Font = global.Font;
   const C = Px.C;
   const UI = global.UI;
-  const City = global.City;
+  const Street = global.Street;
 
   const W = 320, H = 180;
   const Scenes = (global.Scenes = global.Scenes || {});
@@ -214,8 +214,9 @@
           Px.rect(ctx, bx + bw2 - 10, r.y + 2, 8, bh2 - 4, accent);
           Px.rectA(ctx, bx + bw2 - 10, r.y + 2, 8, 1, '#ffffff', 0.5);
         } else {
-          Font.text(ctx, 'OFF', bx + 3, r.y + 2, { color: '#57518a' });
-          Px.rect(ctx, bx + 2, r.y + 2, 8, bh2 - 4, '#3a3160');
+          Font.text(ctx, 'OFF', bx + 12, r.y + 2, { color: '#7a869c' });
+          Px.rect(ctx, bx + 2, r.y + 2, 8, bh2 - 4, '#3a4558');
+          Px.rectA(ctx, bx + 2, r.y + 2, 8, 1, '#5a6880', 0.8);
         }
       } else if (it.type === 'choice') {
         const cur = it.get();
@@ -238,7 +239,7 @@
       const S = global.Settings;
       const t = this.t;
 
-      City.draw(ctx, t, { quality: S.data.quality });
+      Street.draw(ctx, t, { quality: S.data.quality, rain: S.data.rain });
       Px.rectA(ctx, 0, 0, W, H, '#070517', 0.74);
 
       // header

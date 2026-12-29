@@ -14,49 +14,58 @@
   ];
 
   const C = {
-    // night sky
-    sky0: '#08060f',
-    sky1: '#0d0a1f',
-    sky2: '#141033',
-    sky3: '#1d1647',
-    sky4: '#2a1b5c',
-    sky5: '#3b2068',
-    horizon: '#52246b',
-    // city
-    cityFar: '#150f2e',
-    cityMid: '#1c1440',
-    cityNear: '#120c26',
-    winWarm: '#f2c14e',
-    winCool: '#4ad9e4',
-    winDim: '#2b3a6b',
-    // neon
-    neonPink: '#ff3f8e',
-    neonPinkDim: '#a02160',
-    neonCyan: '#35e0f0',
-    neonCyanDim: '#1c7d92',
-    neonYellow: '#ffd34e',
-    neonPurple: '#7b4dff',
-    neonGreen: '#6ef27a',
-    // asphalt / ground
-    road0: '#0a0912',
-    road1: '#12111d',
-    road2: '#1a1828',
-    road3: '#242238',
-    lineYellow: '#c9a227',
-    // ui
-    ui0: '#141126',
-    ui1: '#1e1a38',
-    ui2: '#2b2552',
-    ui3: '#3d3570',
-    uiEdge: '#6b5bd6',
-    uiEdgeLight: '#9d8bff',
-    text: '#e8e6ff',
-    textDim: '#8a86b8',
+    // ---- night street ----
+    sky0: '#05070e',
+    sky1: '#0a0e1a',
+    sky2: '#111a2b',
+    sky3: '#16203a',
+    moon: '#dbe4f2',
+    haze: '#2a3a5e',
+    bldg: '#0c1220',
+    bldgEdge: '#1b2740',
+    windowWarm: '#c9a86a',
+    windowCool: '#5f7896',
+    garageWall: '#111621',
+    door: '#1a2130',
+    doorLight: '#ffb356',
+    lampLight: '#ffe9a8',
+    // asphalt
+    road0: '#08090f',
+    road1: '#10141c',
+    road2: '#141822',
+    road3: '#1d2432',
+    paint: '#cdd6e4',
+
+    // ---- ui: dark blue-grey panels, amber accent ----
+    ui0: '#0e1218',
+    ui1: '#161c26',
+    ui2: '#212a38',
+    ui3: '#2f3a4c',
+    uiEdge: '#3d4b61',
+    uiEdgeLight: '#68799a',
+    text: '#e6ecf6',
+    textDim: '#8b98ae',
     white: '#ffffff',
     black: '#000000',
-    red: '#ff4d5e',
+
+    accent: '#ffb03a',
+    accentDark: '#b06f18',
+    cyan: '#4fd0e0',
     green: '#5ef08a',
+    red: '#ff5468',
+    gold: '#ffd34e',
+    money: '#7ddc7d',
+
+    // legacy aliases kept for scenes that still use them
+    neonCyan: '#4fd0e0',
+    neonPink: '#ff8a4c',
+    neonYellow: '#ffd34e',
+    neonPurple: '#6b7ba6',
+    neonGreen: '#5ef08a',
     amber: '#ffb03a',
+    winWarm: '#c9a86a',
+    winCool: '#5f7896',
+    textDimOld: '#57518a',
   };
 
   function hex2rgb(h) {

@@ -105,6 +105,61 @@
       }
     },
 
+    /**
+     * b: {x,y,w,h,icon,label,accent,primary}
+     * state: {hover,focus,pressed,time}
+     */
+    iconButton(ctx, b, state) {
+      state = state || {};
+      const Icons = global.Icons;
+      const accent = b.accent || C.accent;
+      const active = state.focus || state.hover;
+      const press = state.pressed ? 1 : 0;
+      const x = Math.round(b.x);
+      const y = Math.round(b.y + press);
+      const w = b.w, h = b.h;
+
+      if (active) {
+        Px.rectA(ctx, x - 2, y - 2, w + 4, h + 4, accent, 0.14);
+      }
+
+      // body
+      const top = b.primary
+        ? (active ? Px.mix(accent, '#ffffff', 0.18) : Px.mix(accent, '#000000', 0.35))
+        : (active ? C.ui2 : C.ui1);
+      const bottom = b.primary
+        ? Px.mix(accent, '#000000', active ? 0.45 : 0.62)
+        : (active ? C.ui1 : '#0d1118');
+      Px.rect(ctx, x, y, w, h, top);
+      Px.rect(ctx, x, y + Math.floor(h / 2), w, h - Math.floor(h / 2), bottom);
+      Px.rect(ctx, x, y + Math.floor(h / 2), w, 1, Px.mix(top, bottom, 0.5));
+
+      // border
+      const edge = active ? Px.mix(accent, '#ffffff', 0.25) : (b.primary ? Px.mix(accent, '#000000', 0.2) : C.uiEdge);
+      Px.rect(ctx, x, y, w, 1, edge);
+      Px.rect(ctx, x, y + h - 1, w, 1, active ? accent : '#05070c');
+      Px.rect(ctx, x, y, 1, h, edge);
+      Px.rect(ctx, x + w - 1, y, 1, h, active ? accent : '#05070c');
+      // corner pixels cut
+      Px.rectA(ctx, x, y, 1, 1, '#05070c', 0.0);
+
+      const iconColor = b.primary
+        ? (active ? '#ffffff' : '#fff0d0')
+        : (active ? '#ffffff' : '#a9b8cf');
+
+      if (b.icon && Icons) {
+        const ix = x + Math.round((w - 12) / 2);
+        const iy = b.label ? y + 3 : y + Math.round((h - 12) / 2);
+        Icons.draw(ctx, b.icon, ix, iy, { main: iconColor, accent: b.primary ? '#fff6e0' : accent }, 1);
+      }
+      if (b.label) {
+        Font.text(ctx, b.label, x + Math.round(w / 2), y + 16, {
+          color: b.primary ? (active ? '#ffffff' : '#fff3dc') : (active ? '#ffffff' : C.textDim),
+          align: 'center',
+        });
+      }
+    },
+
     /** s: {x,y,w,label,value(0..1),display} */
     slider(ctx, s, state) {
       state = state || {};
@@ -174,9 +229,9 @@
       Px.rectA(ctx, x - 3, y - 3, w + 6, h + 6, a, 0.16);
       this.panel(ctx, x, y, w, h, { accent: a });
       // title bar inside the box
-      Px.rect(ctx, x + 3, y + 2, w - 6, 14, '#1a1436');
+      Px.rect(ctx, x + 3, y + 2, w - 6, 14, '#0b1017');
       Px.rect(ctx, x + 3, y + 16, w - 6, 1, a);
-      Px.rect(ctx, x + 3, y + 2, w - 6, 1, Px.mix(a, '#1a1436', 0.5));
+      Px.rect(ctx, x + 3, y + 2, w - 6, 1, Px.mix(a, '#0b1017', 0.45));
       Font.text(ctx, title, x + w / 2 + 1, y + 5, { color: a, align: 'center' });
     },
   };

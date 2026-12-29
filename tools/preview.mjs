@@ -79,6 +79,7 @@ function render(sceneName, time, suffix) {
   for (let i = 0; i < steps; i++) {
     if (scene.update) scene.update(dt);
   }
+  if (process.env.FOCUS && scene.buttons) scene.focus = parseInt(process.env.FOCUS, 10);
   const f = new Frame(320, 180);
   scene.draw(f);
   let outFrame = f;
@@ -113,6 +114,5 @@ if (argScene === 'car') {
   render('menu', 2.4);
   render('settings', 1.0);
   render('exit', 1.0);
-  render('garage', 1.0);
 }
 

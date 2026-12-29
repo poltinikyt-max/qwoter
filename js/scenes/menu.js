@@ -1,5 +1,5 @@
 /* ============================================================
-   NEON DRAG — main menu scene
+   NEON DRAG — main menu (street-racing HUD + car carousel)
    ============================================================ */
 (function (global) {
   'use strict';
@@ -7,13 +7,21 @@
   const Px = global.Px;
   const Font = global.Font;
   const C = Px.C;
-  const City = global.City;
-  const Car = global.Car;
   const UI = global.UI;
+  const Icons = global.Icons;
+  const Street = global.Street;
+  const Car = global.Car;
 
   const W = 320, H = 180;
 
   const Scenes = (global.Scenes = global.Scenes || {});
+
+  // the starting garage (cosmetic for now)
+  const CARS = [
+    { name: 'SILVERWIND', palette: 'silver', cls: 'C', power: '320', time: '13.1' },
+    { name: 'VIOLETTE RS', palette: 'violet', cls: 'B', power: '480', time: '11.8' },
+    { name: 'SUNSET 88', palette: 'sunset', cls: 'A', power: '610', time: '10.4' },
+  ];
 
   Scenes.menu = {
     name: 'menu',
@@ -21,23 +29,44 @@
     focus: 0,
     press: -1,
     pressTimer: 0,
+    carIndex: 0,
+    carShift: 0,     // slide animation on car switch
+    carShiftDir: 1,
     toastText: '',
     toastTimer: 0,
     particles: [],
-    carX: 152,
-    carY: 0,
+    player: { level: 3, xp: 0.62, cash: 12450, gold: 240 },
     buttons: [],
+    arrows: [],
 
     enter() {
       this.t = 0;
       this.toastTimer = 0;
       this.particles.length = 0;
-      this.carY = City.GROUND - Car.GROUND_Y;
+      this.carShift = 0;
+      this.focus = 0;
+
+      const barY = 151, bh = 25;
       this.buttons = [
-        { id: 'play', label: 'ИГРАТЬ', x: 18, y: 92, w: 112, h: 16, accent: C.neonCyan },
-        { id: 'settings', label: 'НАСТРОЙКИ', x: 18, y: 112, w: 112, h: 16, accent: C.neonPink },
-        { id: 'exit', label: 'ВЫХОД', x: 18, y: 132, w: 112, h: 16, accent: C.amber },
+        { id: 'race', icon: 'flag', label: 'ГОНКА', x: 13, y: barY, w: 76, h: bh, primary: true },
+        { id: 'career', icon: 'trophy', label: 'КАРЬЕРА', x: 93, y: barY, w: 50, h: bh },
+        { id: 'tuning', icon: 'wrench', label: 'ТЮНИНГ', x: 147, y: barY, w: 50, h: bh },
+        { id: 'shop', icon: 'cart', label: 'МАГАЗИН', x: 201, y: barY, w: 50, h: bh },
+        { id: 'settings', icon: 'gear', label: '', x: 255, y: barY, w: 24, h: bh },
+        { id: 'exit', icon: 'power', label: '', x: 283, y: barY, w: 24, h: bh },
       ];
+      this.arrows = [
+        { id: 'prev', x: 12, y: 86, w: 14, h: 20 },
+        { id: 'next', x: 294, y: 86, w: 14, h: 20 },
+      ];
+    },
+
+    get car() { return CARS[this.carIndex]; },
+
+    // ---------------- actions ----------------
+    toast(text, time) {
+      this.toastText = text;
+      this.toastTimer = time || 2.0;
     },
 
     setFocus(i) {
@@ -49,6 +78,13 @@
       }
     },
 
+    switchCar(dir) {
+      this.carIndex = (this.carIndex + dir + CARS.length) % CARS.length;
+      this.carShiftDir = dir;
+      this.carShift = 1;
+      if (global.Audio) global.Audio.sfx('tick');
+    },
+
     activate(i) {
       const b = this.buttons[i];
       if (!b) return;
@@ -56,9 +92,21 @@
       this.pressTimer = 0.12;
       const g = global.Game;
       switch (b.id) {
-        case 'play':
+        case 'race':
           if (global.Audio) global.Audio.sfx('start');
-          g.go('garage');
+          this.toast('ЗАЕЗД — СЛЕДУЮЩИЙ ШАГ');
+          break;
+        case 'career':
+          if (global.Audio) global.Audio.sfx('deny');
+          this.toast('КАРЬЕРА В РАЗРАБОТКЕ');
+          break;
+        case 'tuning':
+          if (global.Audio) global.Audio.sfx('deny');
+          this.toast('ТЮНИНГ В РАЗРАБОТКЕ');
+          break;
+        case 'shop':
+          if (global.Audio) global.Audio.sfx('deny');
+          this.toast('МАГАЗИН В РАЗРАБОТКЕ');
           break;
         case 'settings':
           if (global.Audio) global.Audio.sfx('select');
@@ -73,17 +121,24 @@
       }
     },
 
-    toast(text, time) {
-      this.toastText = text;
-      this.toastTimer = time || 2.2;
-    },
-
+    // ---------------- input ----------------
     key(code) {
-      if (code === 'ArrowUp' || code === 'KeyW') this.setFocus(this.focus - 1);
-      else if (code === 'ArrowDown' || code === 'KeyS') this.setFocus(this.focus + 1);
-      else if (code === 'Enter' || code === 'Space' || code === 'NumpadEnter') this.activate(this.focus);
-      else if (code === 'Escape') {
-        if (global.Game) global.Game.go('exit');
+      switch (code) {
+        case 'ArrowLeft': case 'KeyA':
+          this.setFocus(this.focus - 1); break;
+        case 'ArrowRight': case 'KeyD':
+          this.setFocus(this.focus + 1); break;
+        case 'ArrowUp': case 'KeyW': case 'KeyQ':
+          this.switchCar(-1); break;
+        case 'ArrowDown': case 'KeyS': case 'KeyE':
+          this.switchCar(1); break;
+        case 'Enter': case 'Space': case 'NumpadEnter':
+          this.activate(this.focus); break;
+        case 'Escape':
+          if (global.Game) global.Game.go('exit');
+          break;
+        default:
+          break;
       }
     },
 
@@ -105,6 +160,13 @@
           return;
         }
       }
+      for (let i = 0; i < this.arrows.length; i++) {
+        const a = this.arrows[i];
+        if (UI.hit({ x: a.x - 2, y: a.y - 4, w: a.w + 4, h: a.h + 8 }, x, y)) {
+          this.switchCar(a.id === 'prev' ? -1 : 1);
+          return;
+        }
+      }
     },
 
     pointerUp() {},
@@ -116,15 +178,17 @@
         this.pressTimer -= dt;
         if (this.pressTimer <= 0) this.press = -1;
       }
+      if (this.carShift > 0) this.carShift = Math.max(0, this.carShift - dt * 6);
 
-      // exhaust puffs from the tail pipe
-      if (Math.random() < dt * 5) {
+      // exhaust puffs behind the tail pipe
+      const carX = this.carX();
+      if (Math.random() < dt * 4) {
         this.particles.push({
-          x: this.carX + 1,
-          y: this.carY + 31,
+          x: carX + 1,
+          y: Street.GROUND - 20,
           vx: -8 - Math.random() * 10,
-          vy: -4 - Math.random() * 6,
-          life: 0.9 + Math.random() * 0.8,
+          vy: -3 - Math.random() * 5,
+          life: 0.9 + Math.random() * 0.7,
           age: 0,
           r: 1 + Math.random() * 2,
         });
@@ -134,177 +198,170 @@
         p.age += dt;
         p.x += p.vx * dt;
         p.y += p.vy * dt;
-        p.vy -= 1.5 * dt;
+        p.vy -= 1.4 * dt;
         if (p.age > p.life) this.particles.splice(i, 1);
       }
     },
 
+    carX() {
+      // 152 wide car, centered, shifted while switching
+      const base = Math.round((W - Car.W) / 2);
+      return base + Math.round(this.carShift * 14 * this.carShiftDir);
+    },
+
     // ---------------- drawing ----------------
-    drawTitle(ctx) {
+    drawHud(ctx) {
+      const p = this.player;
+      // top strip
+      Px.rectA(ctx, 0, 0, W, 26, '#05070e', 0.62);
+      Px.rectA(ctx, 0, 26, W, 1, '#1b2434', 0.9);
+
+      // avatar + level
+      Px.rect(ctx, 4, 4, 18, 18, '#0d1118');
+      Px.frame(ctx, 4, 4, 18, 18, C.accent);
+      Icons.draw(ctx, 'avatar', 7, 6, { main: '#a9b8cf', accent: '#ffcf8a' }, 1);
+      Font.text(ctx, 'УР.', 26, 5, { color: C.textDim });
+      Font.text(ctx, String(p.level), 26 + Font.width('УР.') + 2, 5, { color: C.accent });
+
+      // xp bar
+      const xw = 54;
+      Px.rect(ctx, 26, 14, xw, 5, '#0b0f16');
+      Px.rect(ctx, 26, 14, Math.round(xw * p.xp), 3, C.cyan);
+      Px.rectA(ctx, 26, 14, Math.round(xw * p.xp), 1, '#ffffff', 0.35);
+      Px.frame(ctx, 26, 14, xw, 5, '#243044');
+
+      // logo
+      const logo = 'NEON DRAG';
+      Font.text(ctx, logo, 160, 6, { color: '#f3f7ff', align: 'center', shadow: '#0a0e16' });
+      Px.rectA(ctx, 160 - Font.width(logo) / 2, 14, Font.width(logo), 1, C.accent, 0.9);
+
+      // currencies
+      const cashW = 76, goldW = 44;
+      const cashX = W - 4 - goldW - 4 - cashW;
+      const goldX = W - 4 - goldW;
+      Px.rect(ctx, cashX, 4, cashW, 13, '#0b0f16');
+      Px.frame(ctx, cashX, 4, cashW, 13, '#283447');
+      Icons.draw(ctx, 'cash', cashX + 3, 6, { main: C.money }, 1);
+      Font.text(ctx, p.cash.toLocaleString('ru-RU').replace(/\u00a0/g, ' '), cashX + cashW - 4, 6, {
+        color: '#dff5df', align: 'right',
+      });
+
+      Px.rect(ctx, goldX, 4, goldW, 13, '#0b0f16');
+      Px.frame(ctx, goldX, 4, goldW, 13, '#3a3320');
+      Icons.draw(ctx, 'coin', goldX + 2, 5, { main: C.gold, second: '#8a6a14' }, 1);
+      Font.text(ctx, String(p.gold), goldX + goldW - 4, 6, { color: '#ffe9a8', align: 'right' });
+    },
+
+    drawCarousel(ctx) {
       const t = this.t;
-      const cx = 160;
-      const y = 12;
-
-      // neon glow halo
-      const pulse = 0.6 + 0.4 * Math.sin(t * 1.7);
-      Px.rectA(ctx, 26, y - 6, 268, 34, C.neonPurple, 0.05 * pulse);
-      Px.rectA(ctx, 40, y - 3, 240, 28, C.neonPink, 0.05 * pulse);
-
-      const w1 = Font.width('NEON', { scale: 3 });
-      const w2 = Font.width('DRAG', { scale: 3 });
-      const gap = Font.width(' ', { scale: 3 });
-      const total = w1 + gap + w2;
-      const left = Math.round(cx - total / 2);
-
-      const glowPass = (label, x, color, a) => {
-        Font.text(ctx, label, x - 3, y, { scale: 3, color, alpha: a * 0.5 });
-        Font.text(ctx, label, x + 3, y, { scale: 3, color, alpha: a * 0.5 });
-        Font.text(ctx, label, x, y - 3, { scale: 3, color, alpha: a * 0.5 });
-        Font.text(ctx, label, x, y + 3, { scale: 3, color, alpha: a * 0.5 });
-      };
-
-      glowPass('NEON', left, C.neonCyan, 0.35 * pulse);
-      glowPass('DRAG', left + w1 + gap, C.neonPink, 0.35 * pulse);
-
-      // drop shadow then solid letters
-      Font.text(ctx, 'NEON', left + 1, y + 2, { scale: 3, color: '#150a2e' });
-      Font.text(ctx, 'DRAG', left + w1 + gap + 1, y + 2, { scale: 3, color: '#150a2e' });
-      Font.text(ctx, 'NEON', left, y, { scale: 3, color: '#8ff4ff' });
-      Font.text(ctx, 'DRAG', left + w1 + gap, y, { scale: 3, color: '#ff7ab5' });
-
-      // underline: pixel gradient bar
-      const barY = y + 24;
-      for (let i = 0; i < total; i++) {
-        const k = i / total;
-        const col = Px.mix(C.neonCyan, C.neonPink, k);
-        const a = 0.55 + 0.35 * Math.sin(t * 3 + i * 0.15);
-        Px.pxA(ctx, left + i, barY, col, a);
+      for (let i = 0; i < this.arrows.length; i++) {
+        const a = this.arrows[i];
+        const hovered = UI.hit({ x: a.x - 2, y: a.y - 4, w: a.w + 4, h: a.h + 8 }, global.Game.pointer.x, global.Game.pointer.y);
+        const bob = hovered ? Math.round(Math.sin(t * 10) * 1) : 0;
+        Px.rectA(ctx, a.x, a.y, a.w, a.h, '#0b0f16', hovered ? 0.8 : 0.5);
+        Px.frame(ctx, a.x, a.y, a.w, a.h, hovered ? C.accent : '#2b3647');
+        Icons.draw(ctx, a.id === 'prev' ? 'left' : 'right', a.x + 1, a.y + 4, {
+          main: hovered ? '#ffffff' : '#9fb0c8',
+        }, 1);
       }
-      Px.rectA(ctx, left + 2, barY + 1, total - 4, 2, C.neonPurple, 0.18);
+    },
 
-      // subtitle
-      Font.text(ctx, 'ПИКСЕЛЬНЫЙ ДРАГ-РЕЙСИНГ', cx, y + 28, {
-        scale: 1, color: '#b9b3e8', align: 'center',
+    drawCarPlate(ctx) {
+      const car = this.car;
+      const y = 138;                       // baseline of the name
+      const cw = Font.width('КЛАСС ' + car.cls) + 10;
+      const nameW = Font.width(car.name);
+      const total = cw + 7 + nameW;
+      const x0 = Math.round(160 - total / 2);
+
+      // class chip
+      Px.rect(ctx, x0, y - 3, cw, 12, '#0a0e15');
+      Px.rectA(ctx, x0 + 1, y - 2, cw - 2, 10, C.accent, 0.08);
+      Px.frame(ctx, x0, y - 3, cw, 12, Px.mix(C.accent, '#000000', 0.15));
+      Font.text(ctx, 'КЛАСС ' + car.cls, x0 + Math.round(cw / 2), y - 1, {
+        color: C.accent, align: 'center',
+      });
+
+      // car name
+      Font.text(ctx, car.name, x0 + cw + 7, y, {
+        color: '#eef3fb', shadow: '#05070c',
       });
     },
 
-    drawProfileChip(ctx) {
-      const w = 74, x = 320 - w - 6, y = 6;
-      Px.rectA(ctx, x, y, w, 13, '#0b0820', 0.65);
-      Px.frame(ctx, x, y, w, 13, '#332a5e');
-      Px.pxA(ctx, x + 5, y + 5, C.neonGreen, 0.9);
-      Px.pxA(ctx, x + 6, y + 4, C.neonGreen, 0.5);
-      Font.text(ctx, 'ГАРАЖ', x + 11, y + 3, { color: C.textDim });
-      Font.text(ctx, '01', x + w - 6, y + 3, { color: C.neonCyan, align: 'right' });
-    },
-
-    drawButtons(ctx) {
-      const t = this.t;
-      const sx = 12, sy = 76, sw = 128, sh = 78;
-      // translucent slab behind the buttons
-      Px.rectA(ctx, sx, sy, sw, sh, '#0a0720', 0.74);
-      Px.rectA(ctx, sx, sy, sw, 1, C.uiEdge, 0.5);
-      Px.rectA(ctx, sx, sy + sh - 1, sw, 1, C.uiEdge, 0.3);
-      Px.rectA(ctx, sx, sy, 1, sh, C.uiEdge, 0.3);
-      Px.rectA(ctx, sx + sw - 1, sy, 1, sh, C.uiEdge, 0.3);
-
-      // menu label + separator
-      const label = 'ГЛАВНОЕ МЕНЮ';
-      Font.text(ctx, label, sx + 6, sy + 6, { color: '#9b92d8' });
-      const lw = Font.width(label);
-      Px.rectA(ctx, sx + 6 + lw + 4, sy + 9, sw - lw - 20, 1, '#3a3168', 1);
-
+    drawBar(ctx) {
+      Px.rectA(ctx, 0, 150, W, 30, '#070a10', 0.94);
+      Px.rectA(ctx, 0, 150, W, 1, '#1e2836', 1);
       for (let i = 0; i < this.buttons.length; i++) {
         const b = this.buttons[i];
-        const delay = 0.06 * i;
-        const k = Math.max(0, Math.min(1, (t - 0.25 - delay) / 0.25));
-        const off = Math.round((1 - k) * 10);
-        const bb = { x: b.x + off, y: b.y, w: b.w, h: b.h, label: b.label, accent: b.accent };
-        UI.button(ctx, bb, {
+        UI.iconButton(ctx, b, {
           focus: this.focus === i,
-          hover: false,
           pressed: this.press === i,
-          time: t,
+          time: this.t,
         });
-        if (k < 1) {
-          Px.rectA(ctx, bb.x - 1, bb.y - 1, bb.w + 2, bb.h + 2, '#07061a', 1 - k);
-        }
       }
-    },
 
-    drawBottomBar(ctx) {
-      Px.rectA(ctx, 0, 160, 320, 20, '#07051a', 0.72);
-      Px.rectA(ctx, 0, 160, 320, 1, '#2b2455', 1);
-
-      const hint1 = '↑↓ ВЫБОР';
-      const hint2 = 'ENTER — ОК';
-      const hint3 = 'ESC — ВЫХОД';
-      Font.text(ctx, hint1, 8, 164, { color: '#66609c' });
-      Font.text(ctx, hint2, 8 + Font.width(hint1) + 10, 164, { color: '#66609c' });
-      Font.text(ctx, hint3, 8 + Font.width(hint1) + Font.width(hint2) + 20, 164, { color: '#66609c' });
-
-      Font.text(ctx, 'ALPHA 0.1', 312, 164, { color: '#403a70', align: 'right' });
-
-      const snd = !!(global.Game && global.Game.audio && global.Game.audio.musicOn);
-      const label = snd ? '♪ ВКЛ' : '♪ ВЫКЛ';
-      Font.text(ctx, label, 312, 172, { color: snd ? C.neonGreen : '#403a70', align: 'right' });
-      Font.text(ctx, 'M — МУЗЫКА', 8, 172, { color: '#403a70' });
+      // tooltips for the icon-only buttons so they stay discoverable
+      const fb = this.buttons[this.focus];
+      if (fb && !fb.label) {
+        const names = { settings: 'НАСТРОЙКИ', exit: 'ВЫХОД' };
+        const label = names[fb.id] || '';
+        const w = Font.width(label) + 10;
+        const x = fb.x + fb.w / 2 - w / 2;
+        const y = fb.y - 14;
+        Px.rectA(ctx, x, y, w, 13, '#0b0f16', 0.95);
+        Px.frame(ctx, x, y, w, 13, C.accent);
+        Font.text(ctx, label, x + w / 2, y + 3, { color: '#ffe9c4', align: 'center' });
+        // little arrow
+        Px.rectA(ctx, fb.x + fb.w / 2 - 1, y + 12, 3, 1, C.accent, 0.9);
+      }
     },
 
     drawParticles(ctx) {
       for (let i = 0; i < this.particles.length; i++) {
         const p = this.particles[i];
         const k = 1 - p.age / p.life;
-        const a = 0.35 * k;
-        const r = p.r * (0.6 + (1 - k) * 1.6);
-        Px.rectA(ctx, p.x - r, p.y - r, r * 2, r * 2, '#c9c4ff', a);
+        const r = p.r * (0.6 + (1 - k) * 1.5);
+        Px.rectA(ctx, p.x - r, p.y - r, r * 2, r * 2, '#c8d4e8', 0.28 * k);
       }
     },
 
     drawToast(ctx) {
       if (this.toastTimer <= 0) return;
       const k = Math.min(1, this.toastTimer / 0.25);
-      const w = Math.min(240, Font.width(this.toastText) + 16);
+      const w = Math.min(260, Font.width(this.toastText) + 16);
       const x = 160 - w / 2;
-      const y = 56;
-      Px.rectA(ctx, x, y, w, 15, '#0b0820', 0.9 * k);
-      UI.frame(ctx, x, y, w, 15, '#7b4dff');
-      Font.text(ctx, this.toastText, 160, y + 4, { color: '#d9d3ff', align: 'center', alpha: k });
+      const y = 116;
+      Px.rectA(ctx, x, y, w, 15, '#0b0f16', 0.94 * k);
+      Px.frame(ctx, x, y, w, 15, C.accent);
+      Font.text(ctx, this.toastText, 160, y + 4, { color: '#ffe9c4', align: 'center', alpha: k });
     },
 
     draw(ctx) {
-      const s = global.Game ? global.Game.settings : { rain: true, quality: 'high', scanlines: true };
+      const s = global.Game ? global.Game.settings : { rain: false, quality: 'high' };
       const t = this.t;
 
-      City.draw(ctx, t, { quality: s.quality || 'high' });
+      Street.draw(ctx, t, { quality: s.quality || 'high', rain: s.rain });
 
-      // garage slab under the car
-      Px.rectA(ctx, 140, City.GROUND - 2, 180, 4, '#0e0b1c', 0.7);
-
-      // car (idle bob = whole-pixel engine rattle)
-      const rumble = Math.sin(t * 26) > 0.7 ? 1 : 0;
-      Car.draw(ctx, this.carX, this.carY + rumble, {
+      // hero car
+      const rumble = Math.sin(t * 24) > 0.8 ? 1 : 0;
+      Car.draw(ctx, this.carX(), Street.GROUND - Car.GROUND_Y + rumble, {
         t,
-        palette: 'silver',
-        lights: 1,
+        palette: this.car.palette,
+        lights: 0.9,
         headlights: true,
-        angleRear: 0,
-        angleFront: 0,
       });
-
       this.drawParticles(ctx);
 
-      if (s.rain !== false) City.rain(ctx, t, s.quality || 'high');
-
-      this.drawTitle(ctx);
-      this.drawProfileChip(ctx);
-      this.drawButtons(ctx);
-      this.drawBottomBar(ctx);
+      this.drawCarousel(ctx);
+      this.drawCarPlate(ctx);
+      this.drawHud(ctx);
+      this.drawBar(ctx);
       this.drawToast(ctx);
 
-      // entrance fade
-      const fade = Math.max(0, 1 - this.t / 0.35);
-      if (fade > 0) Px.rectA(ctx, 0, 0, 320, 180, '#000000', fade);
+      // screen framing
+      Px.vignette(ctx, W, H);
+      const fade = Math.max(0, 1 - this.t / 0.3);
+      if (fade > 0) Px.rectA(ctx, 0, 0, W, H, '#000000', fade);
     },
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -117,15 +117,23 @@ step('menu navigate', 0.6);
 [96, 116, 136].forEach((y, i) => pointer('Move', 60, y, 'menu hover ' + i));
 step('menu hover', 0.5);
 
-// play -> garage
+// race (placeholder toast for now)
 Game.scene.focus = 0;
-key('Enter', 'menu play');
-step('garage', 0.8);
-key('Escape', 'garage');
-step('back to menu', 0.4);
+key('Enter', 'menu race');
+step('menu race toast', 0.8);
+
+// car carousel
+key('ArrowDown', 'menu');
+step('car next', 0.4);
+key('ArrowDown', 'menu');
+step('car next 2', 0.4);
+key('ArrowUp', 'menu');
+step('car prev', 0.4);
+pointer('Down', 300, 96, 'menu arrow click');
+step('car via arrow', 0.4);
 
 // settings
-Game.scene.focus = 1;
+Game.scene.focus = 4;
 key('Enter', 'menu settings');
 step('settings', 0.5);
 for (const code of ['ArrowDown', 'ArrowRight', 'ArrowRight', 'Enter', 'ArrowDown', 'ArrowLeft', 'ArrowDown', 'Enter']) {
@@ -143,7 +151,7 @@ key('Escape', 'settings back');
 step('menu again', 0.4);
 
 // quit flow
-Game.scene.focus = 2;
+Game.scene.focus = 5;
 key('Enter', 'menu exit');
 step('exit ask', 0.5);
 key('ArrowRight', 'exit');
@@ -152,7 +160,7 @@ key('ArrowLeft', 'exit');
 key('Escape', 'exit cancel');
 step('menu after cancel', 0.3);
 
-Game.scene.focus = 2;
+Game.scene.focus = 5;
 key('Enter', 'menu exit 2');
 step('exit ask 2', 0.2);
 Game.scene.focus = 1;
@@ -162,12 +170,11 @@ step('thanks screen', 1.0);
 key('Enter', 'thanks -> menu');
 step('menu from thanks', 0.5);
 
-// mouse-only path: click ИГРАТЬ
-pointer('Down', 60, 96, 'menu click play');
-step('garage via click', 0.6);
-pointer('Down', 160, 90, 'garage click');
-step('garage deny', 0.4);
-key('Escape', 'garage esc');
+// mouse-only path: click the race button
+pointer('Down', 50, 165, 'menu click race');
+step('race via click', 0.5);
+pointer('Down', 118, 165, 'menu click career');
+step('career via click', 0.5);
 
 // long run stability
 step('menu long run', 8);

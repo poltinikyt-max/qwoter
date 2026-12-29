@@ -8,7 +8,6 @@
   const Font = global.Font;
   const C = Px.C;
   const UI = global.UI;
-  const City = global.City;
   const Car = global.Car;
 
   const W = 320, H = 180;
@@ -21,8 +20,8 @@
     focus: 0,
     offT: 0,
     buttons: [
-      { id: 'stay', label: 'ОСТАТЬСЯ', x: 72, y: 98, w: 78, h: 16, accent: C.neonCyan },
-      { id: 'quit', label: 'ВЫЙТИ', x: 166, y: 98, w: 78, h: 16, accent: C.neonPink },
+      { id: 'stay', label: 'ОСТАТЬСЯ', x: 72, y: 98, w: 78, h: 16, accent: C.cyan },
+      { id: 'quit', label: 'ВЫЙТИ', x: 166, y: 98, w: 78, h: 16, accent: C.accent },
     ],
 
     enter() {
@@ -127,9 +126,9 @@
       Px.rectA(ctx, 0, 0, W, H, '#05030f', 0.66);
 
       if (this.phase === 'ask') {
-        const w = 208, h = 86;
-        const x = W / 2 - w / 2, y = 42;
-        UI.modalBox(ctx, x, y, w, h, 'ВЫХОД', C.neonPink);
+        const w = 208, h = 94;
+        const x = W / 2 - w / 2, y = 40;
+        UI.modalBox(ctx, x, y, w, h, 'ВЫХОД', C.accent);
 
         Font.text(ctx, 'ЗАКОНЧИТЬ СЕАНС?', 160, 70, { color: '#ffffff', align: 'center' });
         Font.text(ctx, 'ВЕСЬ ПРОГРЕСС УЖЕ СОХРАНЁН', 160, 81, { color: '#7a72b5', align: 'center' });
@@ -140,7 +139,7 @@
         }
 
         // honest note about browser tabs
-        Font.text(ctx, 'В БРАУЗЕРЕ ЭКРАН ПРОСТО ПОГАСНЕТ', 160, 118, {
+        Font.text(ctx, 'В БРАУЗЕРЕ ЭКРАН ПРОСТО ПОГАСНЕТ', 160, 122, {
           color: '#605aa0', align: 'center',
         });
       } else {
