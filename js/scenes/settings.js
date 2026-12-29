@@ -182,42 +182,33 @@
 
     // ---------------- drawing ----------------
     drawRow(ctx, it, r, focused, t) {
-      const accent = it.type === 'toggle' ? C.neonGreen : C.neonCyan;
-      Font.text(ctx, it.label, r.x, r.y + 2, { color: focused ? '#ffffff' : '#8a86b8' });
-      if (focused) Px.rectA(ctx, r.x - 4, r.y, 2, 11, accent, 0.9);
+      Font.text(ctx, it.label, r.x, r.y + 2, { color: focused ? '#eef2f7' : C.textDim });
+      if (focused) Px.rect(ctx, r.x - 5, r.y, 2, 11, C.accent);
 
       if (it.type === 'slider') {
         const bx = r.x + 106, bw = r.w - 106 - 30;
         const by = r.y + 2;
-        Px.rect(ctx, bx, by, bw, 7, '#0d0a1c');
-        Px.rectA(ctx, bx, by, bw, 1, '#241d45', 1);
-        Px.rectA(ctx, bx, by + 6, bw, 1, '#241d45', 1);
-        const fill = Math.round(bw * it.get());
-        Px.rect(ctx, bx + 1, by + 1, Math.max(0, fill - 1), 5, accent);
-        Px.rectA(ctx, bx + 1, by + 1, Math.max(0, fill - 1), 1, '#ffffff', 0.35);
-        Px.rectA(ctx, bx + 1, by + 5, Math.max(0, fill - 1), 1, '#000000', 0.25);
-        const hx = bx + fill;
-        Px.rect(ctx, hx - 2, by - 1, 5, 9, focused ? '#ffffff' : '#cfd4ee');
-        Px.rect(ctx, hx - 1, by, 3, 7, accent);
+        Px.rect(ctx, bx, by, bw, 5, '#0b0e12');
+        Px.frame(ctx, bx, by, bw, 5, C.uiEdge);
+        const fill = Math.round((bw - 2) * it.get());
+        Px.rect(ctx, bx + 1, by + 1, fill, 3, focused ? C.accent : '#7c6a4f');
+        const hx = bx + 1 + fill;
+        Px.rect(ctx, hx - 1, by - 2, 3, 9, focused ? '#eef2f7' : '#b6bec8');
+        Px.rect(ctx, hx, by - 1, 1, 7, '#2a3038');
         Font.text(ctx, it.display(), r.x + r.w, r.y + 2, {
-          color: focused ? '#ffffff' : '#8a86b8', align: 'right',
+          color: focused ? '#eef2f7' : C.textDim, align: 'right',
         });
       } else if (it.type === 'toggle') {
         const on = it.get();
-        const bw2 = 26, bh2 = 11;
+        const bw2 = 18, bh2 = 10;
         const bx = r.x + r.w - bw2;
-        Px.rect(ctx, bx, r.y, bw2, bh2, '#0d0a1c');
-        Px.frame(ctx, bx, r.y, bw2, bh2, focused ? accent : '#241d45');
-        if (on) {
-          Px.rectA(ctx, bx + 1, r.y + 1, bw2 - 2, bh2 - 2, accent, 0.22);
-          Font.text(ctx, 'ON', bx + 4, r.y + 2, { color: '#dffce7' });
-          Px.rect(ctx, bx + bw2 - 10, r.y + 2, 8, bh2 - 4, accent);
-          Px.rectA(ctx, bx + bw2 - 10, r.y + 2, 8, 1, '#ffffff', 0.5);
-        } else {
-          Font.text(ctx, 'OFF', bx + 12, r.y + 2, { color: '#7a869c' });
-          Px.rect(ctx, bx + 2, r.y + 2, 8, bh2 - 4, '#3a4558');
-          Px.rectA(ctx, bx + 2, r.y + 2, 8, 1, '#5a6880', 0.8);
-        }
+        Px.rect(ctx, bx, r.y, bw2, bh2, on ? '#2e3a30' : '#0b0e12');
+        Px.frame(ctx, bx, r.y, bw2, bh2, focused ? C.textDim : C.uiEdge);
+        if (on) Px.rect(ctx, bx + bw2 - 9, r.y + 2, 7, bh2 - 4, C.green);
+        else Px.rect(ctx, bx + 2, r.y + 2, 7, bh2 - 4, '#39404a');
+        Font.text(ctx, on ? 'ВКЛ' : 'ВЫКЛ', bx - 6, r.y + 2, {
+          color: on ? '#c8d3bd' : C.textDim, align: 'right',
+        });
       } else if (it.type === 'choice') {
         const cur = it.get();
         let bx = r.x + r.w;
@@ -226,10 +217,10 @@
           const label = it.names[k];
           const w = Font.width(label) + 10;
           bx -= w + 3;
-          Px.rect(ctx, bx, r.y, w, 11, on ? Px.mix(accent, '#000000', 0.5) : '#0d0a1c');
-          Px.frame(ctx, bx, r.y, w, 11, on ? accent : '#241d45');
+          Px.rect(ctx, bx, r.y, w, 11, on ? C.ui2 : '#0d1014');
+          Px.frame(ctx, bx, r.y, w, 11, on ? C.textDim : C.uiEdge);
           Font.text(ctx, label, bx + w / 2 + 1, r.y + 2, {
-            color: on ? '#ffffff' : '#57518a', align: 'center',
+            color: on ? '#eef2f7' : C.textDim, align: 'center',
           });
         }
       }
@@ -240,16 +231,16 @@
       const t = this.t;
 
       Street.draw(ctx, t, { quality: S.data.quality, rain: S.data.rain });
-      Px.rectA(ctx, 0, 0, W, H, '#070517', 0.74);
+      Px.rectA(ctx, 0, 0, W, H, '#05070a', 0.8);
 
       // header
-      Font.text(ctx, 'НАСТРОЙКИ', 18, 6, { color: C.neonCyan });
+      Font.text(ctx, 'НАСТРОЙКИ', 18, 6, { color: '#dfe4ea' });
       const tl = 18 + Font.width('НАСТРОЙКИ') + 6;
-      Px.rectA(ctx, tl, 9, 306 - tl, 1, '#2b2455');
-      Font.text(ctx, 'ESC — НАЗАД', 312, 6, { color: '#57518a', align: 'right' });
+      Px.rectA(ctx, tl, 9, 306 - tl, 1, '#39424d');
+      Font.text(ctx, 'ESC — НАЗАД', 312, 6, { color: '#7b8590', align: 'right' });
 
       const s = this.slab;
-      UI.panel(ctx, s.x, s.y, s.w, s.h, { accent: C.neonCyan });
+      UI.panel(ctx, s.x, s.y, s.w, s.h, { fill: '#101318', edge: '#39424d' });
 
       for (let i = 0; i < this.items.length; i++) {
         const it = this.items[i];
@@ -258,7 +249,7 @@
         if (it.type === 'reset' || it.type === 'back') {
           UI.button(ctx, {
             x: r.x, y: r.y, w: r.w, h: r.h, label: it.label,
-            accent: it.type === 'reset' ? C.amber : C.neonPink,
+            accent: it.type === 'reset' ? C.accent : C.red,
           }, { focus: this.focus === i, time: t });
         } else {
           this.drawRow(ctx, it, r, this.focus === i, t);
@@ -266,8 +257,8 @@
       }
 
       // footer hints
-      Font.text(ctx, '↑↓ ВЫБОР   ←→ ИЗМЕНИТЬ   ENTER ОК', 18, 161, { color: '#57518a' });
-      Font.text(ctx, 'НАСТРОЙКИ СОХРАНЯЮТСЯ АВТОМАТИЧЕСКИ', 18, 170, { color: '#3d3663' });
+      Font.text(ctx, '↑↓ ВЫБОР   ←→ ИЗМЕНИТЬ   ENTER ОК', 18, 161, { color: '#7b8590' });
+      Font.text(ctx, 'НАСТРОЙКИ СОХРАНЯЮТСЯ АВТОМАТИЧЕСКИ', 18, 170, { color: '#4a525c' });
 
       const fade = Math.max(0, 1 - this.t / 0.2);
       if (fade > 0) Px.rectA(ctx, 0, 0, W, H, '#000000', fade);

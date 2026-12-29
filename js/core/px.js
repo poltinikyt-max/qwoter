@@ -14,58 +14,59 @@
   ];
 
   const C = {
-    // ---- night street ----
-    sky0: '#05070e',
-    sky1: '#0a0e1a',
-    sky2: '#111a2b',
-    sky3: '#16203a',
-    moon: '#dbe4f2',
-    haze: '#2a3a5e',
-    bldg: '#0c1220',
-    bldgEdge: '#1b2740',
-    windowWarm: '#c9a86a',
-    windowCool: '#5f7896',
-    garageWall: '#111621',
-    door: '#1a2130',
-    doorLight: '#ffb356',
-    lampLight: '#ffe9a8',
+    // ---- night street (desaturated, one warm light source) ----
+    sky0: '#080a0e',
+    sky1: '#0b0e13',
+    sky2: '#10151c',
+    sky3: '#161d26',
+    sky4: '#1d2530',
+    moon: '#b9c3ce',
+    haze: '#242c36',
+    bldg: '#0f1318',
+    bldgEdge: '#191f27',
+    windowWarm: '#a8916a',
+    windowCool: '#66798c',
+    garageWall: '#1c2026',
+    garageDark: '#14171c',
+    door: '#23272d',
+    doorLight: '#bfa276',
+    lampLight: '#e0d6c2',
     // asphalt
-    road0: '#08090f',
-    road1: '#10141c',
-    road2: '#141822',
-    road3: '#1d2432',
-    paint: '#cdd6e4',
+    road0: '#0a0c10',
+    road1: '#101317',
+    road2: '#161a1f',
+    road3: '#20242b',
+    paint: '#9aa0a8',
 
-    // ---- ui: dark blue-grey panels, amber accent ----
-    ui0: '#0e1218',
-    ui1: '#161c26',
-    ui2: '#212a38',
-    ui3: '#2f3a4c',
-    uiEdge: '#3d4b61',
-    uiEdgeLight: '#68799a',
-    text: '#e6ecf6',
-    textDim: '#8b98ae',
+    // ---- ui: flat dark greys, one muted amber accent ----
+    ui0: '#0c0e12',
+    ui1: '#12151a',
+    ui2: '#191d23',
+    ui3: '#232830',
+    uiEdge: '#2c333c',
+    uiEdgeLight: '#59636f',
+    text: '#d4d9e0',
+    textDim: '#828b96',
     white: '#ffffff',
     black: '#000000',
 
-    accent: '#ffb03a',
-    accentDark: '#b06f18',
-    cyan: '#4fd0e0',
-    green: '#5ef08a',
-    red: '#ff5468',
-    gold: '#ffd34e',
-    money: '#7ddc7d',
+    accent: '#c9a06a',
+    accentDark: '#7d6039',
+    cyan: '#7d95a8',
+    green: '#8fae86',
+    red: '#b8503f',
+    gold: '#c9a86a',
+    money: '#9db894',
 
-    // legacy aliases kept for scenes that still use them
-    neonCyan: '#4fd0e0',
-    neonPink: '#ff8a4c',
-    neonYellow: '#ffd34e',
-    neonPurple: '#6b7ba6',
-    neonGreen: '#5ef08a',
-    amber: '#ffb03a',
-    winWarm: '#c9a86a',
-    winCool: '#5f7896',
-    textDimOld: '#57518a',
+    // legacy aliases
+    neonCyan: '#7d95a8',
+    neonPink: '#b8503f',
+    neonYellow: '#c9a06a',
+    neonPurple: '#4a5563',
+    neonGreen: '#8fae86',
+    amber: '#c9a06a',
+    winWarm: '#a8916a',
+    winCool: '#66798c',
   };
 
   function hex2rgb(h) {
@@ -183,12 +184,12 @@
       ctx.globalAlpha = a;
     },
 
-    /** soft round glow built from alpha squares */
+    /** soft light falloff built from alpha bands (used for lamps, not neon) */
     glow(ctx, cx, cy, r, color, strength) {
-      const st = strength == null ? 0.10 : strength;
+      const st = strength == null ? 0.06 : strength;
       for (let i = r; i >= 1; i--) {
-        const a = st * (1 - i / (r + 1)) * 2.2;
-        Px.rectA(ctx, cx - i, cy - i * 0.55, i * 2, i * 1.1, color, Math.min(0.85, a));
+        const a = st * (1 - i / (r + 1)) * 1.6;
+        Px.rectA(ctx, cx - i, cy - i * 0.55, i * 2, i * 1.1, color, Math.min(0.5, a));
       }
     },
 

@@ -9,7 +9,7 @@ import { Frame } from './frame.mjs';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]);
+const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1].split("?")[0]);
 
 const sandbox = {
   console,
@@ -100,7 +100,7 @@ function render(sceneName, time, suffix) {
 }
 
 if (argScene === 'car') {
-  for (const pal of ['silver', 'violet', 'sunset']) {
+  for (const pal of ['silver', 'navy', 'burgundy']) {
     const g = new Frame(176, 70);
     g.fillStyle = '#141033';
     g.fillRect(0, 0, 176, 70);

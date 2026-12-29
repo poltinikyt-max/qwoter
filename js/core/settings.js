@@ -4,12 +4,12 @@
 (function (global) {
   'use strict';
 
-  const KEY = 'neondrag.settings.v1';
+  const KEY = 'neondrag.settings.v2';
 
   const DEFAULTS = {
     music: 0.55,      // 0..1
     sfx: 0.7,         // 0..1
-    scanlines: true,  // CRT overlay
+    scanlines: false, // CRT overlay
     rain: false,      // weather on the menu
     screenshake: true,
     speedUnits: 'kmh', // 'kmh' | 'mph'

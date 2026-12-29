@@ -19,8 +19,8 @@
   // the starting garage (cosmetic for now)
   const CARS = [
     { name: 'SILVERWIND', palette: 'silver', cls: 'C', power: '320', time: '13.1' },
-    { name: 'VIOLETTE RS', palette: 'violet', cls: 'B', power: '480', time: '11.8' },
-    { name: 'SUNSET 88', palette: 'sunset', cls: 'A', power: '610', time: '10.4' },
+    { name: 'NAVY 320', palette: 'navy', cls: 'B', power: '480', time: '11.8' },
+    { name: 'BORDEAUX', palette: 'burgundy', cls: 'A', power: '610', time: '10.4' },
   ];
 
   Scenes.menu = {
@@ -212,44 +212,42 @@
     // ---------------- drawing ----------------
     drawHud(ctx) {
       const p = this.player;
-      // top strip
-      Px.rectA(ctx, 0, 0, W, 26, '#05070e', 0.62);
-      Px.rectA(ctx, 0, 26, W, 1, '#1b2434', 0.9);
+      // neutral top strip
+      Px.rectA(ctx, 0, 0, W, 26, '#080a0d', 0.72);
+      Px.rectA(ctx, 0, 26, W, 1, '#2a313a', 0.85);
 
       // avatar + level
-      Px.rect(ctx, 4, 4, 18, 18, '#0d1118');
-      Px.frame(ctx, 4, 4, 18, 18, C.accent);
-      Icons.draw(ctx, 'avatar', 7, 6, { main: '#a9b8cf', accent: '#ffcf8a' }, 1);
-      Font.text(ctx, 'УР.', 26, 5, { color: C.textDim });
-      Font.text(ctx, String(p.level), 26 + Font.width('УР.') + 2, 5, { color: C.accent });
+      Px.rect(ctx, 4, 5, 17, 16, '#14181e');
+      Px.frame(ctx, 4, 5, 17, 16, '#39424d');
+      Icons.draw(ctx, 'avatar', 7, 7, { main: '#98a3b0' }, 1);
+      Font.text(ctx, 'УР.', 25, 6, { color: C.textDim });
+      Font.text(ctx, String(p.level), 25 + Font.width('УР.') + 2, 6, { color: '#d9dee5' });
 
-      // xp bar
-      const xw = 54;
-      Px.rect(ctx, 26, 14, xw, 5, '#0b0f16');
-      Px.rect(ctx, 26, 14, Math.round(xw * p.xp), 3, C.cyan);
-      Px.rectA(ctx, 26, 14, Math.round(xw * p.xp), 1, '#ffffff', 0.35);
-      Px.frame(ctx, 26, 14, xw, 5, '#243044');
+      // xp
+      const xw = 52;
+      Px.rect(ctx, 25, 15, xw, 4, '#0b0e12');
+      Px.rect(ctx, 25, 15, Math.round(xw * p.xp), 2, '#6f8b7c');
+      Px.frame(ctx, 25, 15, xw, 4, '#2a313a');
 
-      // logo
-      const logo = 'NEON DRAG';
-      Font.text(ctx, logo, 160, 6, { color: '#f3f7ff', align: 'center', shadow: '#0a0e16' });
-      Px.rectA(ctx, 160 - Font.width(logo) / 2, 14, Font.width(logo), 1, C.accent, 0.9);
+      // wordmark
+      Font.text(ctx, 'NEON DRAG', 160, 6, { color: '#e9edf2', align: 'center', tracking: 2 });
+      Px.rectA(ctx, 160 - Font.width('NEON DRAG', { tracking: 2 }) / 2, 14, Font.width('NEON DRAG', { tracking: 2 }), 1, '#4a5563', 1);
 
       // currencies
-      const cashW = 76, goldW = 44;
-      const cashX = W - 4 - goldW - 4 - cashW;
+      const cashW = 74, goldW = 42;
       const goldX = W - 4 - goldW;
-      Px.rect(ctx, cashX, 4, cashW, 13, '#0b0f16');
-      Px.frame(ctx, cashX, 4, cashW, 13, '#283447');
-      Icons.draw(ctx, 'cash', cashX + 3, 6, { main: C.money }, 1);
-      Font.text(ctx, p.cash.toLocaleString('ru-RU').replace(/\u00a0/g, ' '), cashX + cashW - 4, 6, {
-        color: '#dff5df', align: 'right',
+      const cashX = goldX - 4 - cashW;
+      Px.rect(ctx, cashX, 5, cashW, 13, '#10141a');
+      Px.frame(ctx, cashX, 5, cashW, 13, '#2d353f');
+      Icons.draw(ctx, 'cash', cashX + 3, 6, { main: '#8faa87' }, 1);
+      Font.text(ctx, p.cash.toLocaleString('ru-RU').replace(/\u00a0|\u202f/g, ' '), cashX + cashW - 4, 7, {
+        color: '#cfdcc9', align: 'right',
       });
 
-      Px.rect(ctx, goldX, 4, goldW, 13, '#0b0f16');
-      Px.frame(ctx, goldX, 4, goldW, 13, '#3a3320');
-      Icons.draw(ctx, 'coin', goldX + 2, 5, { main: C.gold, second: '#8a6a14' }, 1);
-      Font.text(ctx, String(p.gold), goldX + goldW - 4, 6, { color: '#ffe9a8', align: 'right' });
+      Px.rect(ctx, goldX, 5, goldW, 13, '#10141a');
+      Px.frame(ctx, goldX, 5, goldW, 13, '#2d353f');
+      Icons.draw(ctx, 'coin', goldX + 2, 6, { main: '#bda36d', second: '#7a6636' }, 1);
+      Font.text(ctx, String(p.gold), goldX + goldW - 4, 7, { color: '#d8c9a4', align: 'right' });
     },
 
     drawCarousel(ctx) {
@@ -257,40 +255,35 @@
       for (let i = 0; i < this.arrows.length; i++) {
         const a = this.arrows[i];
         const hovered = UI.hit({ x: a.x - 2, y: a.y - 4, w: a.w + 4, h: a.h + 8 }, global.Game.pointer.x, global.Game.pointer.y);
-        const bob = hovered ? Math.round(Math.sin(t * 10) * 1) : 0;
-        Px.rectA(ctx, a.x, a.y, a.w, a.h, '#0b0f16', hovered ? 0.8 : 0.5);
-        Px.frame(ctx, a.x, a.y, a.w, a.h, hovered ? C.accent : '#2b3647');
-        Icons.draw(ctx, a.id === 'prev' ? 'left' : 'right', a.x + 1, a.y + 4, {
-          main: hovered ? '#ffffff' : '#9fb0c8',
+        const bob = hovered ? Math.round(Math.sin(t * 9) * 1) : 0;
+        Px.rectA(ctx, a.x, a.y, a.w, a.h, '#0b0e12', hovered ? 0.75 : 0.4);
+        Px.frame(ctx, a.x, a.y, a.w, a.h, hovered ? '#5a6470' : '#262d36');
+        Icons.draw(ctx, a.id === 'prev' ? 'left' : 'right', a.x + 1 + bob, a.y + 4, {
+          main: hovered ? '#e9edf2' : '#8b95a2',
         }, 1);
       }
     },
 
     drawCarPlate(ctx) {
       const car = this.car;
-      const y = 138;                       // baseline of the name
-      const cw = Font.width('КЛАСС ' + car.cls) + 10;
+      const y = 139;
+      const cw = Font.width('КЛ. ' + car.cls) + 10;
       const nameW = Font.width(car.name);
       const total = cw + 7 + nameW;
       const x0 = Math.round(160 - total / 2);
 
-      // class chip
-      Px.rect(ctx, x0, y - 3, cw, 12, '#0a0e15');
-      Px.rectA(ctx, x0 + 1, y - 2, cw - 2, 10, C.accent, 0.08);
-      Px.frame(ctx, x0, y - 3, cw, 12, Px.mix(C.accent, '#000000', 0.15));
-      Font.text(ctx, 'КЛАСС ' + car.cls, x0 + Math.round(cw / 2), y - 1, {
-        color: C.accent, align: 'center',
-      });
+      Px.rectA(ctx, x0 - 6, y - 5, total + 12, 17, '#080a0d', 0.55);
+      // class tag
+      Px.rect(ctx, x0, y - 3, cw, 11, '#12161c');
+      Px.frame(ctx, x0, y - 3, cw, 11, '#39424d');
+      Font.text(ctx, 'КЛ. ' + car.cls, x0 + Math.round(cw / 2), y - 1, { color: '#adb6c1', align: 'center' });
 
-      // car name
-      Font.text(ctx, car.name, x0 + cw + 7, y, {
-        color: '#eef3fb', shadow: '#05070c',
-      });
+      Font.text(ctx, car.name, x0 + cw + 7, y, { color: '#dde2e9', shadow: '#05070a' });
     },
 
     drawBar(ctx) {
-      Px.rectA(ctx, 0, 150, W, 30, '#070a10', 0.94);
-      Px.rectA(ctx, 0, 150, W, 1, '#1e2836', 1);
+      Px.rectA(ctx, 0, 150, W, 30, '#07090c', 0.95);
+      Px.rectA(ctx, 0, 150, W, 1, '#242b33', 1);
       for (let i = 0; i < this.buttons.length; i++) {
         const b = this.buttons[i];
         UI.iconButton(ctx, b, {
@@ -300,19 +293,17 @@
         });
       }
 
-      // tooltips for the icon-only buttons so they stay discoverable
+      // quiet tooltip for the icon-only buttons
       const fb = this.buttons[this.focus];
       if (fb && !fb.label) {
         const names = { settings: 'НАСТРОЙКИ', exit: 'ВЫХОД' };
         const label = names[fb.id] || '';
         const w = Font.width(label) + 10;
         const x = fb.x + fb.w / 2 - w / 2;
-        const y = fb.y - 14;
-        Px.rectA(ctx, x, y, w, 13, '#0b0f16', 0.95);
-        Px.frame(ctx, x, y, w, 13, C.accent);
-        Font.text(ctx, label, x + w / 2, y + 3, { color: '#ffe9c4', align: 'center' });
-        // little arrow
-        Px.rectA(ctx, fb.x + fb.w / 2 - 1, y + 12, 3, 1, C.accent, 0.9);
+        const y = fb.y - 13;
+        Px.rectA(ctx, x, y, w, 12, '#0e1116', 0.95);
+        Px.frame(ctx, x, y, w, 12, '#39424d');
+        Font.text(ctx, label, x + w / 2, y + 3, { color: '#cfd6de', align: 'center' });
       }
     },
 
@@ -320,20 +311,19 @@
       for (let i = 0; i < this.particles.length; i++) {
         const p = this.particles[i];
         const k = 1 - p.age / p.life;
-        const r = p.r * (0.6 + (1 - k) * 1.5);
-        Px.rectA(ctx, p.x - r, p.y - r, r * 2, r * 2, '#c8d4e8', 0.28 * k);
+        const r = p.r * (0.6 + (1 - k) * 1.4);
+        Px.rectA(ctx, p.x - r, p.y - r, r * 2, r * 2, '#aab4c0', 0.10 * k);
       }
     },
 
     drawToast(ctx) {
       if (this.toastTimer <= 0) return;
-      const k = Math.min(1, this.toastTimer / 0.25);
-      const w = Math.min(260, Font.width(this.toastText) + 16);
+      const w = Math.min(260, Font.width(this.toastText) + 18);
       const x = 160 - w / 2;
       const y = 116;
-      Px.rectA(ctx, x, y, w, 15, '#0b0f16', 0.94 * k);
-      Px.frame(ctx, x, y, w, 15, C.accent);
-      Font.text(ctx, this.toastText, 160, y + 4, { color: '#ffe9c4', align: 'center', alpha: k });
+      Px.rectA(ctx, x, y, w, 15, '#0b0e12', 0.95);
+      Px.frame(ctx, x, y, w, 15, '#3d4652');
+      Font.text(ctx, this.toastText, 160, y + 4, { color: '#c9d1da', align: 'center' });
     },
 
     draw(ctx) {
@@ -358,8 +348,10 @@
       this.drawBar(ctx);
       this.drawToast(ctx);
 
-      // screen framing
-      Px.vignette(ctx, W, H);
+      // photographic vignette, very light
+      Px.rectA(ctx, 0, 0, W, 3, '#000000', 0.18);
+      Px.rectA(ctx, 0, H - 3, W, 3, '#000000', 0.22);
+
       const fade = Math.max(0, 1 - this.t / 0.3);
       if (fade > 0) Px.rectA(ctx, 0, 0, W, H, '#000000', fade);
     },

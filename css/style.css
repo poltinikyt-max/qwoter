@@ -7,7 +7,7 @@ html, body {
   height: 100%;
   margin: 0;
   padding: 0;
-  background: #05040c;
+  background: #07080a;
   overflow: hidden;
   font-family: "Courier New", monospace;
   color: #e8e6ff;
@@ -21,7 +21,7 @@ body {
   justify-content: center;
   /* subtle radial room light behind the screen */
   background:
-    radial-gradient(ellipse at 50% 45%, #150f2e 0%, #08061a 55%, #040309 100%);
+    radial-gradient(ellipse at 50% 45%, #12161b 0%, #0a0c0f 60%, #06070a 100%);
 }
 
 #stage {
@@ -37,10 +37,9 @@ body {
   line-height: 0;
   border-radius: 4px;
   box-shadow:
-    0 0 0 2px #241d45,
-    0 0 0 4px #0b0820,
-    0 0 40px rgba(123, 77, 255, 0.35),
-    0 0 90px rgba(255, 63, 142, 0.18);
+    0 0 0 1px #2b323b,
+    0 0 0 3px #0b0d10,
+    0 24px 60px rgba(0, 0, 0, 0.65);
 }
 
 #game {
@@ -49,7 +48,7 @@ body {
   image-rendering: crisp-edges;
   touch-action: none;
   cursor: pointer;
-  background: #05040c;
+  background: #07080a;
 }
 
 /* CRT scanlines */
@@ -65,7 +64,7 @@ body {
     rgba(0, 0, 0, 0) 3px
   );
   mix-blend-mode: multiply;
-  opacity: 0.75;
+  opacity: 0.5;
 }
 
 /* faint glass reflection across the top of the screen */

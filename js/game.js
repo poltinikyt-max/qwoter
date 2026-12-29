@@ -19,6 +19,30 @@
     audio: null,
     pointer: { x: -1, y: -1, down: false },
 
+    /** last-resort visible error instead of a silent black canvas */
+    fatal(err) {
+      const msg = (err && (err.message || err.reason || err)) + '';
+      console.error('[NEON DRAG]', err);
+      try {
+        const ctx = this.ctx || (this.canvas && this.canvas.getContext('2d'));
+        if (!ctx) return;
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#0b0d11';
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#c8503a';
+        ctx.fillRect(0, 0, W, 2);
+        ctx.font = 'bold 11px monospace';
+        ctx.fillStyle = '#e6e9ee';
+        ctx.fillText('ОШИБКА ЗАПУСКА', 8, 16);
+        ctx.font = '8px monospace';
+        ctx.fillStyle = '#c9a0a0';
+        const lines = String(msg).match(/.{1,54}/g) || [];
+        lines.slice(0, 6).forEach((l, i) => ctx.fillText(l, 8, 30 + i * 10));
+        ctx.fillStyle = '#8b929e';
+        ctx.fillText('обновите страницу (Ctrl+F5)', 8, 110);
+      } catch (e) { /* nothing else we can do */ }
+    },
+
     init() {
       this.settings = global.Settings.load();
       this.audio = global.Audio;
@@ -40,12 +64,21 @@
       this.go('menu');
 
       this.last = performance.now();
+      let failed = false;
       const loop = (now) => {
         const dt = Math.min(0.05, (now - this.last) / 1000) || 0;
         this.last = now;
         this.t += dt;
-        this.update(dt);
-        this.render();
+        try {
+          this.update(dt);
+          this.render();
+        } catch (e) {
+          if (!failed) {
+            failed = true;
+            this.fatal(e);
+          }
+          return;
+        }
         requestAnimationFrame(loop);
       };
       requestAnimationFrame(loop);
@@ -170,6 +203,18 @@
   global.Game = Game;
 
   if (typeof window !== 'undefined' && typeof document !== 'undefined') {
-    window.addEventListener('DOMContentLoaded', () => Game.init());
+    window.addEventListener('error', (e) => {
+      if (Game.ctx && !Game.__errored) {
+        Game.__errored = true;
+        Game.fatal(e.message || 'unknown error');
+      }
+    });
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        Game.init();
+      } catch (e) {
+        Game.fatal(e);
+      }
+    });
   }
 })(typeof window !== 'undefined' ? window : globalThis);

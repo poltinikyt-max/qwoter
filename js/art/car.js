@@ -52,25 +52,25 @@
 
   const PALETTES = {
     silver: {
-      hi: '#f4f7ff', light: '#cfd8f2', mid: '#98a2c6', dark: '#5b6389', deep: '#31375a',
-      glass: '#101527', glassHi: '#5fe0f5', trim: '#8f9bc0',
-      rimHi: '#fff2c4', rim: '#f0bf4a', rimDark: '#96702a',
-      tire: '#0c0c14', tireHi: '#26263a',
-      stripeA: '#ff3f8e', stripeB: '#35e0f0',
+      hi: '#e2e7ed', light: '#c2c9d2', mid: '#8f97a3', dark: '#5f6873', deep: '#3a4048',
+      glass: '#0e1319', glassHi: '#63788b', trim: '#b9c1cb',
+      rimHi: '#e8ecf1', rim: '#b3b9c2', rimDark: '#5d646d',
+      tire: '#0c0e11', tireHi: '#22262b',
+      stripeA: '#8b929c', stripeB: '#6e7681',
     },
-    violet: {
-      hi: '#f1e3ff', light: '#cdaaff', mid: '#8b5cf6', dark: '#51249c', deep: '#2a1063',
-      glass: '#0e0e22', glassHi: '#8ef0ff', trim: '#a98ae0',
-      rimHi: '#ffeab4', rim: '#ffc247', rimDark: '#a97c22',
-      tire: '#0c0c14', tireHi: '#242438',
-      stripeA: '#35e0f0', stripeB: '#ffd34e',
+    navy: {
+      hi: '#93a3ba', light: '#6a7d97', mid: '#41546b', dark: '#26364a', deep: '#141d29',
+      glass: '#0c1117', glassHi: '#6b8093', trim: '#93a0ae',
+      rimHi: '#e2e6eb', rim: '#a9b0b9', rimDark: '#565d66',
+      tire: '#0c0e11', tireHi: '#202429',
+      stripeA: '#33465c', stripeB: '#26364a',
     },
-    sunset: {
-      hi: '#fff2e6', light: '#ffd0a0', mid: '#f8823f', dark: '#a33528', deep: '#571a20',
-      glass: '#11101f', glassHi: '#ffd480', trim: '#c47a52',
-      rimHi: '#eaf5ff', rim: '#a3bbdb', rimDark: '#5a6b8a',
-      tire: '#0c0c14', tireHi: '#26263a',
-      stripeA: '#ffffff', stripeB: '#ffd34e',
+    burgundy: {
+      hi: '#b38984', light: '#94625e', mid: '#6b3f3d', dark: '#472726', deep: '#291615',
+      glass: '#0d1115', glassHi: '#737d88', trim: '#b0a9a3',
+      rimHi: '#dfe3e8', rim: '#a7aeb7', rimDark: '#555c65',
+      tire: '#0c0e11', tireHi: '#202429',
+      stripeA: '#5a3130', stripeB: '#472726',
     },
   };
 
@@ -86,12 +86,14 @@
         return tread ? pal.tire : Px.mix(pal.tire, pal.tireHi, 0.65);
       }
       if (d > r - 2.6) return pal.tire;
-      if (d > r - 3.3) return Px.mix(pal.rimHi, pal.rim, 0.5);
+      if (d > r - 3.2) return Px.mix(pal.rim, pal.rimHi, 0.5);   // rim lip
+      // alloy wheel: bright face with five dark slots
       const a = Math.atan2(dy, dx) + (angle || 0);
-      const spoke = Math.cos(a * 5) > 0.5;
-      let col = spoke ? pal.rim : Px.mix(pal.rimDark, '#111118', 0.72);
-      if (d < 1.9) col = pal.rimHi;
-      else if (d < 2.8) col = pal.rim;
+      const slot = Math.cos(a * 5) > 0.55;
+      let col = slot ? Px.mix(pal.rimDark, '#101318', 0.55) : Px.mix(pal.rim, pal.rimHi, 0.22);
+      if (d > r - 4.2) col = slot ? Px.mix(pal.rimDark, '#0d0f13', 0.5) : pal.rim;
+      if (d < 1.8) col = Px.mix(pal.rimHi, pal.rim, 0.35);        // hub cap
+      else if (d < 2.5) col = Px.mix(pal.rimDark, pal.rim, 0.4);
       return col;
     };
 
@@ -119,21 +121,22 @@
     const lightK = opts.lights == null ? 1 : opts.lights;
     const t = opts.t || 0;
 
-    // ---- ground shadow ----
-    for (let x = 4; x < W - 4; x++) {
-      const k = Math.max(0, Math.sin(((x - 4) / (W - 8)) * Math.PI));
-      Px.rectA(ctx, ox + x, oy + GROUND_Y, 1, Math.round(1 + 5 * k), '#05040a', 0.1 + 0.22 * k);
+    // ---- soft contact shadow ----
+    for (let x = 2; x < W - 2; x++) {
+      const k = Math.max(0, Math.sin(((x - 2) / (W - 4)) * Math.PI));
+      Px.rectA(ctx, ox + x, oy + GROUND_Y, 1, Math.round(1 + 6 * k), '#000000', 0.08 + 0.26 * k);
+      Px.rectA(ctx, ox + x, oy + GROUND_Y - 1, 1, 1, '#000000', 0.18 * k);
     }
 
-    // ---- underglow: pink light spilling on the asphalt ----
-    if (opts.glow !== false) {
+    // ---- optional light spill under the car (off by default) ----
+    if (opts.glow === true) {
       const g = 0.65 + 0.35 * Math.sin(t * 2.2);
       for (let x = 20; x < W - 16; x++) {
         if (Math.abs(x - REAR_WHEEL.x) < 13 || Math.abs(x - FRONT_WHEEL.x) < 13) continue;
         const k = Math.sin(((x - 20) / (W - 36)) * Math.PI);
         for (let y = 0; y < 9; y++) {
-          Px.pxA(ctx, ox + x, oy + ROCKER + y, '#ff3f8e',
-            0.03 + 0.13 * k * (1 - y / 9) * g);
+          Px.pxA(ctx, ox + x, oy + ROCKER + y, '#e0d6c2',
+            0.02 + 0.05 * k * (1 - y / 9) * g);
         }
       }
     }
@@ -157,32 +160,41 @@
       if (y < ty - 0.001 || y > by + 0.001) return null;
       if (!archFree(x, y)) return null;
       const depth = (y - ty) / Math.max(1, by - ty);
+
+      // metallic ramp: sky on the shoulders, horizon reflection at the belt,
+      // body darkening towards the sills
       let col;
-      if (y <= ty + 0.5) col = pal.hi;
-      else if (y <= ty + 1.8) col = pal.light;
-      else if (depth > 0.9) col = pal.deep;
-      else if (depth > 0.72) col = pal.dark;
-      else col = pal.mid;
+      if (y <= ty + 0.5) col = Px.mix(pal.hi, pal.light, 0.45);
+      else if (y <= ty + 2) col = pal.light;
+      else if (y < BELT) {
+        col = Px.mix(pal.light, pal.mid, (y - ty - 2) / Math.max(1, BELT - ty - 2));
+      } else if (y <= BELT + 3.2) {
+        col = Px.mix(pal.light, pal.mid, 0.3);
+      } else {
+        const t = Math.min(1, (y - (BELT + 3.2)) / Math.max(1, ROCKER - (BELT + 3.2)));
+        col = Px.mix(pal.mid, pal.deep, t * 1.05);
+      }
+      if (y >= ROCKER - 1.5) col = pal.deep;
 
       // glass
       const glassTop = ty + 2.2;
       if (x >= 30 && x <= 91 && y >= glassTop && y <= BELT - 0.4) {
-        col = pal.glass;
-        if (y <= glassTop + 0.6) col = Px.mix(pal.glass, pal.glassHi, 0.55);
-        if (x > 54 && x < 74 && y >= glassTop + 1.4 && y <= glassTop + 2.4) col = pal.glassHi;
-        if (x > 80 && x < 88 && y >= glassTop + 1 && y <= glassTop + 3.4) {
-          col = Px.mix(pal.glass, pal.glassHi, 0.4);
+        if (y <= glassTop + 0.6) col = Px.mix(pal.glass, pal.glassHi, 0.5);
+        else if (y <= glassTop + 2.2) col = Px.mix(pal.glass, pal.glassHi, 0.2);
+        else col = pal.glass;
+        // reflection streaks
+        if (x > 56 && x < 76 && y >= glassTop + 1.2 && y <= glassTop + 2.4) {
+          col = Px.mix(pal.glass, pal.glassHi, 0.62);
         }
-        if (x === 62 || x === 63) col = pal.dark; // B-pillar
+        if (x === 62 || x === 63) col = Px.mix(pal.dark, pal.glass, 0.45); // B-pillar
       }
 
-      // livery: one hot stripe + a thin cold hairline under it
-      if (y === 25 && x >= 8 && x <= 143) col = pal.stripeA;
-      if (y === 26 && x >= 8 && x <= 143) col = pal.stripeB;
-      // subtle crease lower on the door
-      if (y === 33 && x > 10 && x < 140) col = Px.mix(pal.mid, pal.deep, 0.45);
+      // body crease lower on the doors
+      if (y === Math.round(BELT + 8) && x > 10 && x < 140) {
+        col = Px.mix(pal.mid, pal.deep, 0.55);
+      }
       // rocker shadow
-      if (y >= ROCKER - 2) col = pal.deep;
+      if (y >= ROCKER - 1.5) col = pal.deep;
       return col;
     };
 
@@ -212,7 +224,7 @@
         const fx = w.x + Math.cos(a) * (ARCH_R - 0.2);
         const fy = w.y + Math.sin(a) * (ARCH_R - 0.2);
         if (fy < topAt(fx) + 1.2 || fy > bottomAt(fx) - 1) continue;
-        Px.px(ctx, ox + Math.round(fx), oy + Math.round(fy), pal.hi);
+        Px.px(ctx, ox + Math.round(fx), oy + Math.round(fy), Px.mix(pal.light, pal.hi, 0.35));
       }
     });
 
@@ -247,22 +259,22 @@
 
     // ---- tail light ----
     const tailGlow = 0.55 + 0.45 * lightK;
-    Px.rect(ctx, ox + 0, oy + 24, 2, 3, '#ff2d55');
-    Px.rectA(ctx, ox + 0, oy + 23, 4, 5, '#ff2d55', 0.45 * tailGlow);
-    Px.rectA(ctx, ox - 2, oy + 22, 8, 7, '#ff2d55', 0.18 * tailGlow);
+    Px.rect(ctx, ox + 0, oy + 24, 2, 3, '#a8342f');
+    Px.rect(ctx, ox + 0, oy + 24, 2, 1, '#c4504a');
+    Px.rectA(ctx, ox - 1, oy + 23, 5, 5, '#b03a34', 0.22 * tailGlow);
 
     // ---- headlights ----
-    Px.rect(ctx, ox + 144, oy + 20, 4, 3, '#ffffff');
-    Px.rect(ctx, ox + 144, oy + 23, 4, 1, '#9be8ff');
-    Px.rectA(ctx, ox + 140, oy + 19, 8, 6, '#bfe9ff', 0.25 * lightK);
+    Px.rect(ctx, ox + 144, oy + 20, 4, 3, '#fdf6e6');
+    Px.rect(ctx, ox + 144, oy + 23, 4, 1, '#d8c9a8');
+    Px.rectA(ctx, ox + 140, oy + 19, 8, 6, '#f0e2c4', 0.18 * lightK);
     if (opts.headlights !== false) {
       const len = 22;
       for (let i = 0; i < len; i++) {
         const k = i / len;
         const a = 0.10 * (1 - k) * (1 - k);
         const half = 1 + i * 0.18;
-        Px.rectA(ctx, ox + 148, oy + 21 - half, i + 1, half * 2 + 1, '#cdeaff', a * 0.6);
-        Px.rectA(ctx, ox + 148, oy + 20, i + 1, 3, '#cdeaff', a);
+        Px.rectA(ctx, ox + 148, oy + 21 - half, i + 1, half * 2 + 1, '#efe3c8', a * 0.6);
+        Px.rectA(ctx, ox + 148, oy + 20, i + 1, 3, '#efe3c8', a);
       }
     }
 
